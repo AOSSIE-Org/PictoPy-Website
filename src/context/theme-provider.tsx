@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { resolveTheme, THEME_STORAGE_KEY } from "@/lib/theme";
 
 export enum ThemeOptions {
   Light = 0,
@@ -38,31 +39,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeOptions>(ThemeOptions.Light);
 
   useEffect(() => {
-    const storedTheme = localStorage.getItem("theme");
-
-    let resolvedTheme: ThemeOptions;
-
-    if (storedTheme === "dark") {
-      resolvedTheme = ThemeOptions.Dark;
-    } else if (storedTheme === "light") {
-      resolvedTheme = ThemeOptions.Light;
-    } else {
-      resolvedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? ThemeOptions.Dark
-        : ThemeOptions.Light;
-    }
+    const resolvedTheme = resolveTheme(
+      localStorage.getItem(THEME_STORAGE_KEY),
+      window.matchMedia("(prefers-color-scheme: dark)").matches,
+    );
 
     const setThemeForState = (theme: ThemeOptions) => {
       setTheme(theme);
     };
 
-    setThemeForState(resolvedTheme);
+    setThemeForState(
+      resolvedTheme === "dark" ? ThemeOptions.Dark : ThemeOptions.Light,
+    );
   }, []);
 
   useEffect(() => {
     const dark = theme === ThemeOptions.Dark;
     applyThemeClass(dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
+    localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
   }, [theme]);
 
   const toggleTheme = () => {

@@ -10,6 +10,7 @@ import "./globals.css";
 import PageBackground from "@/components/PageBackground";
 import Navbar from "@/components/ui/Navbar";
 import { ThemeProvider } from "@/context/theme-provider";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -58,6 +59,9 @@ export default async function RootLayout({
       className={`${inter.variable} ${devanagari.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
