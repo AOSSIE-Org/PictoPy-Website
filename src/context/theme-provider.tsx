@@ -36,7 +36,12 @@ function applyThemeClass(dark: boolean) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeOptions>(ThemeOptions.Light);
+  // `null` until mounted and the stored/system theme has been resolved. The
+  // pre-paint script in the root layout has already applied that theme's
+  // `dark` class, so neither the class nor storage may be touched from the
+  // unresolved state — doing so would undo the script (e.g. removing `dark`
+  // and writing "light") and flash the wrong theme before Dark is applied.
+  const [theme, setTheme] = useState<ThemeOptions | null>(null);
 
   useEffect(() => {
     const resolvedTheme = resolveTheme(
@@ -54,6 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (theme === null) return;
     const dark = theme === ThemeOptions.Dark;
     applyThemeClass(dark);
     localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
@@ -66,7 +72,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme: theme ?? ThemeOptions.Light, toggleTheme }}
+    >
       {children}
     </ThemeContext.Provider>
   );

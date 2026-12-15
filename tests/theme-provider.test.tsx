@@ -54,6 +54,27 @@ describe("ThemeProvider", () => {
     expect(localStorage.getItem("theme")).toBe(expected);
   });
 
+  it("never applies or stores the unresolved default light theme when dark was pre-applied", () => {
+    // The layout's pre-paint script has already applied the stored dark theme.
+    document.documentElement.classList.add("dark");
+    localStorage.setItem("theme", "dark");
+    mockSystemDark(false);
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    const toggleSpy = vi.spyOn(document.documentElement.classList, "toggle");
+    try {
+      renderProvider();
+      expect(toggleSpy).not.toHaveBeenCalledWith("dark", false);
+      expect(setItemSpy).not.toHaveBeenCalledWith("theme", "light");
+      expect(screen.getByRole("button").textContent).toBe("dark");
+      expect(isDarkDocument()).toBe(true);
+      expect(localStorage.getItem("theme")).toBe("dark");
+    } finally {
+      toggleSpy.mockRestore();
+      setItemSpy.mockRestore();
+      document.documentElement.classList.remove("dark");
+    }
+  });
+
   it("toggles the theme, the html class and the stored preference", () => {
     mockSystemDark(false);
     renderProvider();
