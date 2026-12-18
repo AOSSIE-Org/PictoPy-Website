@@ -24,6 +24,7 @@ import MacClock from "@/components/MacClock";
 import { LEGAL_PAGES } from "@/config/legal";
 import { SITE_URL } from "@/config/site";
 import { routing } from "@/i18n/routing";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-init";
 import { renderServerTree, setTestLocale } from "./helpers/render";
 import { NotFoundError } from "./helpers/next-navigation";
 
@@ -102,6 +103,17 @@ describe("Locale layout", () => {
   it("rejects unknown locales with a 404", async () => {
     await expect(LocaleLayout({ children: null, ...params("fr") })).rejects.toBeInstanceOf(NotFoundError);
     await expect(layoutMetadata(params("fr"))).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("renders theme-init.ts as a plain inline <script>, not next/script, before <main>", async () => {
+    setTestLocale("en");
+    const html = await renderDocument(await LocaleLayout({ children: <p>page body</p>, ...params("en") }));
+    // A real <script> tag containing the exact source, not next/script's beforeInteractive
+    // queue (`self.__next_s.push(...)`), which only runs once Next's runtime JS chunks do.
+    const scriptTag = `<script>${THEME_INIT_SCRIPT}</script>`;
+    expect(html).toContain(scriptTag);
+    expect(html).not.toContain("__next_s");
+    expect(html.indexOf(scriptTag)).toBeLessThan(html.indexOf("<main"));
   });
 
   it("builds localized home metadata", async () => {

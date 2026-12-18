@@ -10,6 +10,7 @@ import "./globals.css";
 import PageBackground from "@/components/PageBackground";
 import Navbar from "@/components/ui/Navbar";
 import { ThemeProvider } from "@/context/theme-provider";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-init";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -59,6 +60,13 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        {/* next/script's beforeInteractive queues behind Next's runtime JS and so runs late;
+            this real inline <script> runs while the HTML is still parsing, with no JS
+            dependency. See src/lib/theme-init.ts. */}
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
             <LenisProvider>
