@@ -204,7 +204,7 @@ describe("Navbar mobile menu", () => {
     fireEvent.click(closeButton);
     expect(isOpen()).toBe(false);
 
-    fireEvent.mouseEnter(menuButton());
+    fireEvent.click(menuButton());
     expect(isOpen()).toBe(true);
     fireEvent.click(overlay);
     expect(isOpen()).toBe(false);
@@ -212,6 +212,30 @@ describe("Navbar mobile menu", () => {
     fireEvent.click(menuButton());
     fireEvent.mouseLeave(mobileMenu());
     expect(isOpen()).toBe(false);
+  });
+
+  it("does not open on hover, only on click or keyboard activation", () => {
+    renderWithIntl(<Navbar />);
+
+    fireEvent.mouseEnter(menuButton());
+    expect(isOpen()).toBe(false);
+
+    fireEvent.click(menuButton());
+    expect(isOpen()).toBe(true);
+  });
+
+  it("is a real, enabled <button> so Enter/Space activate it natively", () => {
+    // jsdom does not implement the browser's native "Enter/Space -> click"
+    // activation for buttons (verified: fireEvent.keyDown/keyUp never fires
+    // onClick here, even on a bare <button>), so that behavior can't be
+    // exercised with fireEvent in this environment. Guarding that the element
+    // is a real, enabled <button> keeps it relying on native activation
+    // instead of a div/span; the real-browser check (Playwright) covers the
+    // actual Enter/Space -> open behavior.
+    renderWithIntl(<Navbar />);
+    const button = menuButton();
+    expect(button.tagName).toBe("BUTTON");
+    expect((button as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("closes after following a link in the drawer", () => {
