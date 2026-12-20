@@ -34,11 +34,33 @@ function applyThemeClass(dark: boolean) {
   setTimeout(() => noTransitions.remove(), TRANSITION_RESTORE_DELAY_MS);
 }
 
+/**
+ * Reads the saved theme. Browsers that block site storage (privacy settings, hardened profiles) throw a
+ * SecurityError on access; the provider sits above every route error boundary, so an uncaught throw here
+ * replaces the whole site with the generic error page. Fall back to null, which resolves to the system theme.
+ */
+function readStoredTheme(): string | null {
+  try {
+    return localStorage.getItem("theme");
+  } catch {
+    return null;
+  }
+}
+
+/** Saves the theme for the next visit. When storage is blocked the choice lasts for this session only. */
+function persistTheme(value: string) {
+  try {
+    localStorage.setItem("theme", value);
+  } catch {
+    // Storage is unavailable; the in-memory theme state still applies.
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeOptions>(ThemeOptions.Light);
 
   useEffect(() => {
-    const storedTheme = localStorage.getItem("theme");
+    const storedTheme = readStoredTheme();
 
     let resolvedTheme: ThemeOptions;
 
@@ -62,7 +84,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const dark = theme === ThemeOptions.Dark;
     applyThemeClass(dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
+    persistTheme(dark ? "dark" : "light");
   }, [theme]);
 
   const toggleTheme = () => {
