@@ -207,7 +207,6 @@ const Navbar: React.FC = () => {
           variant="ghost"
           size="icon"
           className="min-[1000px]:hidden rounded-lg"
-          onMouseEnter={() => setSidebarOpen(true)}
           onClick={() => setSidebarOpen(true)}
           aria-label={tN("openMenu")}
           aria-expanded={sidebarOpen}
