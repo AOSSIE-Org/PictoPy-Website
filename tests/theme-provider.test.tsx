@@ -31,6 +31,7 @@ const isDarkDocument = () => document.documentElement.classList.contains("dark")
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("ThemeProvider", () => {
@@ -64,6 +65,31 @@ describe("ThemeProvider", () => {
     fireEvent.click(screen.getByRole("button"));
     expect(isDarkDocument()).toBe(false);
     expect(localStorage.getItem("theme")).toBe("light");
+  });
+
+  it("falls back to the system theme when reading storage throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("storage blocked", "SecurityError");
+    });
+    mockSystemDark(true);
+    expect(() => renderProvider()).not.toThrow();
+    expect(screen.getByRole("button").textContent).toBe("dark");
+    expect(isDarkDocument()).toBe(true);
+  });
+
+  it("still toggles for the session when writing storage throws", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("storage blocked", "SecurityError");
+    });
+    mockSystemDark(false);
+    expect(() => renderProvider()).not.toThrow();
+    expect(screen.getByRole("button").textContent).toBe("light");
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("button").textContent).toBe("dark");
+    expect(isDarkDocument()).toBe(true);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("button").textContent).toBe("light");
+    expect(isDarkDocument()).toBe(false);
   });
 
   it("switches colours with transitions off, then turns transitions back on", () => {
