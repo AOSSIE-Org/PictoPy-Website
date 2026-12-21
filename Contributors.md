@@ -1,7 +1,7 @@
 This file contains information about people who contribute to this project.
 
 Please do not contact these people directly. 
-Instead, join our [Discord AOSSIE](https://discord.gg/hjUhu33uAn) or join our [Discord Stability Nexus](https://discord.gg/fuuWX4AbJt) and communicate about 
+Instead, join our [Discord AOSSIE](https://discord.gg/hjUhu33uAn) and communicate about 
 this project in the [Pictopy](https://discord.com/channels/1022871757289422898/1311271974630330388).
 
 ## Contributors
