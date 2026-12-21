@@ -89,6 +89,34 @@ describe("ThemeProvider", () => {
     }
   });
 
+  it("does not remove a pre-applied dark class, or write 'light', while mounting with dark saved", () => {
+    // Simulates theme-init.ts's inline script having already run before React hydrates.
+    document.documentElement.classList.add("dark");
+    localStorage.setItem("theme", "dark");
+    mockSystemDark(false);
+
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    const classListRemoveSpy = vi.spyOn(document.documentElement.classList, "remove");
+    const classListToggleSpy = vi.spyOn(document.documentElement.classList, "toggle");
+
+    try {
+      renderProvider();
+
+      // The provider's own effects have settled by the time render() returns (React Testing
+      // Library flushes effects synchronously), so a regression would already be visible here:
+      // neither the class removal nor the stale "light" write should ever have happened.
+      expect(classListRemoveSpy).not.toHaveBeenCalledWith("dark");
+      expect(classListToggleSpy).not.toHaveBeenCalledWith("dark", false);
+      expect(setItemSpy).not.toHaveBeenCalledWith("theme", "light");
+      expect(isDarkDocument()).toBe(true);
+      expect(localStorage.getItem("theme")).toBe("dark");
+    } finally {
+      setItemSpy.mockRestore();
+      classListRemoveSpy.mockRestore();
+      classListToggleSpy.mockRestore();
+    }
+  });
+
   it("property: after n toggles the theme is the start theme flipped n times, everywhere at once", () => {
     fc.assert(
       fc.property(fc.constantFrom("dark", "light"), fc.nat({ max: 9 }), (start, toggles) => {

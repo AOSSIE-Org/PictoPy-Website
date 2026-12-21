@@ -35,7 +35,8 @@ function applyThemeClass(dark: boolean) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeOptions>(ThemeOptions.Light);
+  // `null` = not resolved yet; the apply/persist effect below waits for the stored theme.
+  const [theme, setTheme] = useState<ThemeOptions | null>(null);
 
   useEffect(() => {
     const storedTheme = localStorage.getItem("theme");
@@ -60,6 +61,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Don't apply the placeholder: it would remove the `dark` class set by theme-init.ts.
+    if (theme === null) return;
     const dark = theme === ThemeOptions.Dark;
     applyThemeClass(dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
@@ -72,7 +75,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: theme ?? ThemeOptions.Light, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
