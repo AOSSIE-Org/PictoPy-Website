@@ -362,6 +362,11 @@ const lenis = useLenis(({ scroll, limit, velocity, direction }) => {
 
 ### Getting Started
 
+Prerequisites:
+
+- **Node.js** `v22.12.0` or higher
+- **npm** `v10` or higher
+
 Install the project dependencies:
 
 ```bash
@@ -402,6 +407,8 @@ Tests live in [`tests/`](tests/). Coverage is measured on the **whole code base*
 
 Shared stand-ins for what jsdom cannot run (the Next.js router, `next/image`, `next/font`, `matchMedia`, observers) are in [`tests/setup.ts`](tests/setup.ts) and [`tests/helpers/`](tests/helpers/).
 
+**Tests are required for new functionality.** New exclusions from coverage need a reason in [`vitest.config.mts`](vitest.config.mts). New logic in `src/lib/`, `src/hooks/`, `src/config/` or `src/i18n/` comes with unit tests, and new or changed components and pages come with React Testing Library render tests that use the real message catalogs (both locales where the copy differs). Use [fast-check](https://fast-check.dev) property tests where an input space is large (user agents, file names, URLs, click sequences).
+
 ### Previewing the Static Export
 
 The site is exported to static HTML (`output: "export"`) and deployed to GitHub Pages by [`nextjs.yml`](.github/workflows/nextjs.yml). To preview the production output locally:
@@ -411,20 +418,25 @@ npm run build
 npx serve out
 ```
 
+### Code Style & Architecture
+
+- **Next.js 16 App Router, static export.** Use Server Components by default and add `"use client"` only to interactive components.
+- **Tailwind CSS v4 semantic tokens.** Use the theme variables defined in [`globals.css`](src/app/[locale]/globals.css) instead of ad-hoc `dark:` utilities.
+- **i18n.** Every user-visible string goes into both [`src/messages/en.json`](src/messages/en.json) and [`src/messages/hi.json`](src/messages/hi.json). The catalog tests fail if keys or ICU placeholders differ.
+- **Navigation.** Import `Link`, `useRouter` and `usePathname` from [`src/i18n/navigation.ts`](src/i18n/navigation.ts), never from `next/link` or `next/navigation`.
+- **No magic constants.** Put URLs, release links and tunable values in [`src/const/const.ts`](src/const/const.ts) or [`src/config/`](src/config/).
+- **Accessibility.** Keep keyboard navigation, visible focus states and WCAG 2.2 AA contrast in both themes.
+
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions of all kinds! To contribute:
+Please follow AOSSIE's [Contribution Guidelines](CONTRIBUTING.md). For this project:
 
-1. Fork the repository and create your feature branch (`git checkout -b feature/AmazingFeature`).
-2. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-3. Ensure code quality (CI runs the same checks):
-   - `npm run lint`
-   - `npm run test:coverage`
-   - `npm run build`
-4. Sign off your commits (`git commit -s`), see [CONTRIBUTING.md](CONTRIBUTING.md).
-5. Push your branch (`git push origin feature/AmazingFeature`).
-6. Open a Pull Request and share it in the project's Discord channel.
+- Run all checks before pushing; CI runs the same commands on every PR: `npm run lint`, `npm run test:coverage`, `npm run build`.
+- Sign off every commit (`git commit -s`) to certify your work under the [Developer Certificate of Origin (DCO 1.1)](DCO.md). See [COPYRIGHT.md](COPYRIGHT.md) for copyright statements.
+- Include before/after screenshots (light and dark, desktop and mobile) for any visual change.
+- Post a link to your issue or PR in the [#pictopy](https://discord.com/channels/1022871757289422898/1311271974630330388) Discord channel.
+- Do not open public issues for vulnerabilities. Follow [SECURITY.md](SECURITY.md).
 
 © 2026 AOSSIE. Released under the [GNU GPL v3.0](LICENSE).
